@@ -23,10 +23,11 @@ import {
 } from "@/lib/console-sound";
 import { useLenis } from "@/hooks/use-lenis";
 import { useTalkVoiceEngine } from "@/hooks/use-talk-voice-engine";
+import { TalkToUsButton } from "@/components/talk-to-us-button";
 import { cn } from "@/lib/utils";
 
 type Screen = "home" | "profile" | "about" | "work" | "find" | "talk" | "contact";
-type MenuItem = "ABOUT ME" | "PROJECT" | "SKILLS" | "TALK US";
+type MenuItem = "TALK US" | "ABOUT ME" | "PROJECT" | "SKILLS";
 type MenuDetail = Exclude<MenuItem, "TALK US">;
 
 const screens: Record<Screen, { number: string; label: string }> = {
@@ -47,7 +48,7 @@ const WHEEL_IDLE = 90;
 
 const STEP_COOLDOWN = 220;
 const LAST_POSITION = 8;
-const menuItems: MenuItem[] = ["ABOUT ME", "PROJECT", "SKILLS", "TALK US"];
+const menuItems: MenuItem[] = ["TALK US", "ABOUT ME", "PROJECT", "SKILLS"];
 
 const TOUCH_ME_URL = "https://www.linkedin.com/in/satrio-a-84445a335";
 
@@ -974,51 +975,57 @@ function Index() {
                         </h2>
                       </div>
                       <div className="screen-menu" role="listbox" aria-label="Portfolio menu">
-                        {menuItems.map((item, index) => (
-                          <button
-                            key={item}
-                            className={cn(
-                              index === menuIndex && "is-active",
-                              item === "TALK US" && "is-talk-action",
-                            )}
-                            type="button"
-                            role="option"
-                            aria-selected={index === menuIndex}
-                            tabIndex={index === menuIndex ? 0 : -1}
-                            onClick={() => {
-                              if (item === "PROJECT") {
-                                playConsoleSound("open");
-                                setBioOpen(false);
-                                setTree(false);
-                                setVault(true);
-                                return;
-                              }
-                              if (item === "SKILLS") {
+                        {menuItems.map((item, index) =>
+                          item === "TALK US" ? (
+                            <TalkToUsButton
+                              key={item}
+                              isActive={index === menuIndex}
+                              itemNumber={String(index + 1).padStart(2, "0")}
+                              onClick={() => {
                                 playConsoleSound("open");
                                 setBioOpen(false);
                                 setVault(false);
-                                setTree(true);
-                                return;
-                              }
-                              if (item === "ABOUT ME") {
-                                playConsoleSound("open");
-                                goToPosition(2);
-                                setBioOpen(true);
-                                return;
-                              }
-
-                              playConsoleSound("open");
-                              setBioOpen(false);
-                              setVault(false);
-                              setTree(false);
-                              setTalk(true);
-                            }}
-                          >
-                            <span className="menu-marker" aria-hidden="true" />
-                            <strong>{item}</strong>
-                            <i aria-hidden="true">{String(index + 1).padStart(2, "0")}</i>
-                          </button>
-                        ))}
+                                setTree(false);
+                                setTalk(true);
+                              }}
+                            />
+                          ) : (
+                            <button
+                              key={item}
+                              className={cn(index === menuIndex && "is-active")}
+                              type="button"
+                              role="option"
+                              aria-selected={index === menuIndex}
+                              tabIndex={index === menuIndex ? 0 : -1}
+                              onClick={() => {
+                                if (item === "PROJECT") {
+                                  playConsoleSound("open");
+                                  setBioOpen(false);
+                                  setTree(false);
+                                  setVault(true);
+                                  return;
+                                }
+                                if (item === "SKILLS") {
+                                  playConsoleSound("open");
+                                  setBioOpen(false);
+                                  setVault(false);
+                                  setTree(true);
+                                  return;
+                                }
+                                if (item === "ABOUT ME") {
+                                  playConsoleSound("open");
+                                  goToPosition(2);
+                                  setBioOpen(true);
+                                  return;
+                                }
+                              }}
+                            >
+                              <span className="menu-marker" aria-hidden="true" />
+                              <strong>{item}</strong>
+                              <i aria-hidden="true">{String(index + 1).padStart(2, "0")}</i>
+                            </button>
+                          ),
+                        )}
                       </div>
                     </div>
                   ))}
