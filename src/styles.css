@@ -2459,10 +2459,16 @@ body.stage-dark {
   transition: translate 0.12s ease;
 }
 .talk-screen {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
 }
 .talk-screen .screen-kicker {
   animation: channel-blink 2.4s ease-in-out infinite;
+  align-self: flex-start;
+  margin-bottom: 0.35rem;
 }
 .talk-screen h2 {
   font-size: clamp(1.35rem, 4.5vw, 2.35rem);
@@ -2472,66 +2478,360 @@ body.stage-dark {
   animation: rise-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) 0.12s backwards;
   max-width: 42rem;
 }
-.interviewer-wrap {
+/* -------------------------------------------------------------
+   Interactive Duck Stage for "Let's Talk" Screen
+------------------------------------------------------------- */
+.duck-talk-stage {
   position: relative;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.2rem;
+  margin-bottom: 0.35rem;
+  animation: rise-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) 0.1s backwards;
+}
+
+.duck-sprite-frame {
+  position: relative;
+  width: clamp(8.5rem, 26vw, 12rem);
+  height: clamp(8.5rem, 26vw, 12rem);
+  display: flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 1rem;
-  animation: rise-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) 0.2s backwards;
+  border: 2px solid var(--console-screen-ink);
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--screen-glow) 25%, transparent);
+  box-shadow: 3px 3px 0 var(--console-screen-ink);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  overflow: visible;
 }
-.interviewer-wrap img {
-  max-width: 220px;
-  height: auto;
-  border-radius: 0.5rem;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15);
-  transition: transform 0.2s ease, filter 0.2s ease;
+
+/* Mouth speech bubble tail pointing downwards from duck's mouth to dialogue text */
+.mouth-speech-tail {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid var(--console-screen-ink);
+  animation: tail-bounce 0.8s ease-in-out infinite alternate;
 }
-.interviewer-wrap.is-speaking img {
-  animation: interviewer-talk 0.35s steps(2, start) infinite;
-}
-@keyframes interviewer-talk {
-  50% {
-    transform: scale(1.02);
-    filter: brightness(1.15);
+@keyframes tail-bounce {
+  from {
+    transform: translateX(-50%) translateY(0);
+  }
+  to {
+    transform: translateX(-50%) translateY(2px);
   }
 }
-.voice-indicator {
-  position: absolute;
-  top: 0.5rem;
-  right: 1rem;
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
+
+.duck-stage-avatar {
+  max-width: 90%;
+  max-height: 90%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+  transition: transform 0.2s ease, filter 0.2s ease;
+  animation: duck-stage-idle 3s ease-in-out infinite;
 }
-.voice-indicator.recording {
-  background: var(--screen-alert, #ef4444);
-  animation: indicator-pulse 1s ease-in-out infinite alternate;
+
+@keyframes duck-stage-idle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
-.voice-indicator.speaking {
-  background: var(--screen-glow);
-  animation: indicator-pulse 0.5s ease-in-out infinite alternate;
+
+/* User Speaking / Listening State */
+.duck-talk-stage.is-listening .duck-sprite-frame {
+  border-color: var(--screen-alert, #ef4444);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--screen-alert, #ef4444) 40%, transparent),
+              3px 3px 0 var(--screen-alert, #ef4444);
+  background: color-mix(in oklab, var(--screen-alert, #ef4444) 15%, transparent);
 }
-@keyframes indicator-pulse {
+.duck-talk-stage.is-listening .duck-stage-avatar {
+  animation: duck-stage-listen 0.6s ease-in-out infinite alternate;
+}
+@keyframes duck-stage-listen {
   from {
-    opacity: 0.4;
-    transform: scale(0.85);
+    transform: scale(1.03) rotate(-2deg);
+  }
+  to {
+    transform: scale(1.07) rotate(-4deg) translateY(-2px);
+  }
+}
+
+/* AI Thinking State */
+.duck-talk-stage.is-thinking .duck-sprite-frame {
+  border-color: #eab308;
+  box-shadow: 0 0 10px rgba(234, 179, 8, 0.35), 3px 3px 0 #eab308;
+}
+.duck-talk-stage.is-thinking .duck-stage-avatar {
+  animation: duck-stage-think 1.2s ease-in-out infinite alternate;
+}
+@keyframes duck-stage-think {
+  from {
+    transform: rotate(3deg) scale(0.97);
+  }
+  to {
+    transform: rotate(-2deg) scale(1.02);
+  }
+}
+
+.talk-thinking-bubble {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  background: var(--console-screen-ink);
+  border: 1px solid var(--screen-glow);
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 var(--screen-glow);
+}
+.talk-thinking-bubble .think-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--screen-glow);
+  animation: think-bounce 0.9s infinite alternate;
+}
+.talk-thinking-bubble .think-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.talk-thinking-bubble .think-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes think-bounce {
+  from {
+    transform: translateY(0);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* AI Speaking State: Head bobs, quacking mouth & radiating voice wave rings */
+.duck-talk-stage.is-speaking .duck-sprite-frame {
+  border-color: var(--console-screen-ink);
+  background: color-mix(in oklab, var(--screen-glow) 55%, transparent);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--screen-glow) 50%, transparent),
+              4px 4px 0 var(--console-screen-ink);
+}
+.duck-talk-stage.is-speaking .duck-stage-avatar {
+  animation: duck-stage-speak 0.35s steps(2, start) infinite;
+}
+@keyframes duck-stage-speak {
+  0% {
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.08, 0.96) translateY(-4px);
+    filter: brightness(1.2);
+  }
+}
+
+/* Audio wave rings radiating from duck frame */
+.talk-wave-rings {
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.duck-talk-stage.is-speaking .talk-wave-rings {
+  opacity: 1;
+}
+.talk-wave-rings .wave-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  border: 2px solid var(--console-screen-ink);
+  opacity: 0;
+  animation: ring-radiate 1.5s ease-out infinite;
+}
+.talk-wave-rings .ring-1 {
+  animation-delay: 0s;
+}
+.talk-wave-rings .ring-2 {
+  animation-delay: 0.5s;
+}
+.talk-wave-rings .ring-3 {
+  animation-delay: 1s;
+}
+@keyframes ring-radiate {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+/* Status Bar & Live Equalizer Visualizer */
+.talk-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: clamp(7.5rem, 24vw, 11rem);
+  margin-top: 0.55rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--console-screen-ink);
+  background: color-mix(in oklab, var(--screen-glow) 25%, transparent);
+  box-shadow: 2px 2px 0 var(--console-screen-ink);
+  font-family: var(--font-pixel, monospace);
+  font-size: clamp(0.55rem, 1.4vw, 0.68rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.talk-status-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.status-glow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-glow-dot.recording {
+  background: var(--screen-alert, #ef4444);
+  box-shadow: 0 0 6px var(--screen-alert, #ef4444);
+  animation: pulse-live 0.8s infinite;
+}
+.status-glow-dot.speaking {
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+  animation: pulse-live 0.6s infinite;
+}
+.status-glow-dot.thinking {
+  background: #eab308;
+  box-shadow: 0 0 6px #eab308;
+  animation: pulse-live 1s infinite;
+}
+
+/* 5-bar Retro Live Audio Equalizer */
+.live-equalizer {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.live-equalizer .eq-bar {
+  width: 2.5px;
+  background-color: currentColor;
+  border-radius: 1px;
+  animation: eq-bounce 0.8s ease-in-out infinite alternate;
+}
+.live-equalizer.recording .eq-bar {
+  background-color: var(--screen-alert, #ef4444);
+}
+.live-equalizer.speaking .eq-bar {
+  background-color: var(--console-screen-ink);
+}
+.live-equalizer .bar-1 {
+  height: 35%;
+  animation-delay: 0.1s;
+}
+.live-equalizer .bar-2 {
+  height: 90%;
+  animation-delay: 0.25s;
+}
+.live-equalizer .bar-3 {
+  height: 60%;
+  animation-delay: 0.15s;
+}
+.live-equalizer .bar-4 {
+  height: 100%;
+  animation-delay: 0.35s;
+}
+.live-equalizer .bar-5 {
+  height: 45%;
+  animation-delay: 0.05s;
+}
+@keyframes eq-bounce {
+  0% {
+    transform: scaleY(0.25);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+/* Chat Speeches with Retro Comic / Game Dialogue Style emerging from duck */
+.talk-live-box {
+  margin-top: 0.45rem;
+  border: 2px solid var(--console-screen-ink);
+  background: color-mix(in oklab, var(--screen-glow) 20%, transparent);
+  box-shadow: 3px 3px 0 var(--console-screen-ink);
+  padding: 0.65rem 0.85rem;
+  font-family: var(--font-screen-body, monospace);
+  font-size: clamp(0.68rem, 1.8vw, 0.82rem);
+  line-height: 1.45;
+  max-width: 26rem;
+  width: 100%;
+  margin-inline: auto;
+  border-radius: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  animation: talk-dialogue-emerge 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28) backwards;
+}
+
+@keyframes talk-dialogue-emerge {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: scale(1.2);
+    transform: translateY(0) scale(1);
   }
 }
-.talk-live-box {
-  margin-top: 0.75rem;
-  border: 1px dashed color-mix(in oklab, var(--console-screen-ink) 35%, transparent);
-  background: color-mix(in oklab, var(--screen-glow) 10%, transparent);
-  padding: 0.5rem 0.75rem;
-  font-family: var(--font-screen-body, monospace);
-  font-size: clamp(0.65rem, 1.8vw, 0.8rem);
-  line-height: 1.4;
-  max-width: 24rem;
-  margin-inline: auto;
+
+.talk-bubble-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  animation: rise-in 0.3s ease backwards;
+}
+.talk-bubble-tag {
+  font-family: var(--font-pixel, monospace);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+.talk-speech-bubble {
+  padding: 0.4rem 0.65rem;
   border-radius: 0.35rem;
+  border: 1px solid var(--console-screen-ink);
+}
+.user-bubble {
+  background: color-mix(in oklab, var(--console-screen-ink) 12%, transparent);
+  border-left: 3px solid var(--screen-alert, #ef4444);
+}
+.ai-bubble {
+  background: color-mix(in oklab, var(--screen-glow) 40%, transparent);
+  border-left: 3px solid var(--console-screen-ink);
+  box-shadow: 2px 2px 0 var(--console-screen-ink);
+}
+.talk-bubble-text {
+  margin: 0;
+  word-break: break-word;
 }
 .talk-label {
   font-family: var(--font-pixel);

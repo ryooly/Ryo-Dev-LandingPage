@@ -1103,15 +1103,72 @@ function Index() {
                                   ? "VOICE_LINK // OFFLINE"
                                   : "VOICE_LINK // STANDBY"}
                     </p>
-                    <h2>
-                      Let’s
-                      <br />
-                      talk.
-                    </h2>
-                    <div className={cn("interviewer-wrap", voiceStatus === "speaking" && "is-speaking")}>
-                      <img src="/interviewer.png" alt="interviewer" />
-                      {voiceStatus === "recording" && <span className="voice-indicator recording" />}
-                      {voiceStatus === "speaking" && <span className="voice-indicator speaking" />}
+                    <div
+                      className={cn(
+                        "duck-talk-stage",
+                        voiceStatus === "speaking" && "is-speaking",
+                        voiceStatus === "recording" && "is-listening",
+                        voiceStatus === "thinking" && "is-thinking",
+                      )}
+                      aria-label="Interviewer duck character"
+                    >
+                      <div className="duck-sprite-frame">
+                        <img
+                          src="/interviewer.png"
+                          alt="interviewer duck"
+                          className="duck-stage-avatar"
+                        />
+                        {/* Audio Waveform Radiating Rings when Duck Speaks */}
+                        <div className="talk-wave-rings" aria-hidden="true">
+                          <span className="wave-ring ring-1" />
+                          <span className="wave-ring ring-2" />
+                          <span className="wave-ring ring-3" />
+                        </div>
+
+                        {/* Thinking Thought Bubble */}
+                        {voiceStatus === "thinking" && (
+                          <div className="talk-thinking-bubble" aria-hidden="true">
+                            <span className="think-dot" />
+                            <span className="think-dot" />
+                            <span className="think-dot" />
+                          </div>
+                        )}
+
+                        {/* Speech Bubble Tail connecting to Duck's Mouth */}
+                        {(voiceResponse || voiceTranscript || voiceStatus === "speaking") && (
+                          <span className="mouth-speech-tail" aria-hidden="true" />
+                        )}
+                      </div>
+
+                      {/* Dynamic Voice Status Badge with Real-time Visualizer */}
+                      <div className="talk-status-bar">
+                        <div className="talk-status-label">
+                          <span className={cn("status-glow-dot", voiceStatus)} />
+                          <span>
+                            {voiceStatus === "speaking"
+                              ? "AI SPEAKING"
+                              : voiceStatus === "recording"
+                                ? "LISTENING TO YOU..."
+                                : voiceStatus === "thinking"
+                                  ? "PROCESSING THOUGHTS..."
+                                  : voiceStatus === "connecting"
+                                    ? "CONNECTING LINK..."
+                                    : voiceError
+                                      ? "VOICE_LINK OFFLINE"
+                                      : "VOICE_LINK READY"}
+                          </span>
+                        </div>
+                        {/* 5-bar live equalizer when active */}
+                        {(voiceStatus === "recording" || voiceStatus === "speaking") && (
+                          <div className={cn("live-equalizer", voiceStatus)} aria-hidden="true">
+                            <span className="eq-bar bar-1" />
+                            <span className="eq-bar bar-2" />
+                            <span className="eq-bar bar-3" />
+                            <span className="eq-bar bar-4" />
+                            <span className="eq-bar bar-5" />
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     {voiceError ? (
@@ -1145,14 +1202,20 @@ function Index() {
                           </div>
                         )}
                         {voiceTranscript && (
-                          <p className="talk-transcript">
-                            <span className="talk-label">YOU:</span> {voiceTranscript}
-                          </p>
+                          <div className="talk-bubble-row user-row">
+                            <span className="talk-bubble-tag">YOU</span>
+                            <div className="talk-speech-bubble user-bubble">
+                              <p className="talk-bubble-text">{voiceTranscript}</p>
+                            </div>
+                          </div>
                         )}
                         {voiceResponse && (
-                          <p className="talk-response">
-                            <span className="talk-label">AI:</span> {voiceResponse}
-                          </p>
+                          <div className="talk-bubble-row ai-row">
+                            <span className="talk-bubble-tag">DUCK AI</span>
+                            <div className="talk-speech-bubble ai-bubble">
+                              <p className="talk-bubble-text">{voiceResponse}</p>
+                            </div>
+                          </div>
                         )}
                         {micPermissionGranted && !voiceTranscript && !voiceResponse && (
                           <p className="talk-hint">

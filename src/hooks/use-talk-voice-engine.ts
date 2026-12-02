@@ -203,7 +203,9 @@ export function useTalkVoiceEngine({
             break;
           }
           case "llm_response": {
-            setResponse((prev) => (prev ? prev + " " + msg.text : msg.text));
+            // Show only the latest AI sentence; drop the previous one so
+            // users don't see too much accumulated text.
+            setResponse(msg.text || "");
             break;
           }
           case "turn_complete": {
