@@ -38,6 +38,8 @@ export function useTalkVoiceEngine({
   const playbackQueueRef = useRef<ArrayBuffer[]>([]);
   const isPlayingRef = useRef<boolean>(false);
 
+  const MIN_BUFFER_CHUNKS = 3;
+
   // Play audio chunks received from Edge-TTS or backend
   const playNextChunk = useCallback(async () => {
     if (playbackQueueRef.current.length === 0) {
@@ -49,7 +51,10 @@ export function useTalkVoiceEngine({
     const chunk = playbackQueueRef.current.shift()!;
     try {
       if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+        audioContextRef.current = new (
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+        )();
       }
       const ctx = audioContextRef.current;
       if (ctx.state === "suspended") {
@@ -69,12 +74,15 @@ export function useTalkVoiceEngine({
     }
   }, []);
 
-  const queueAudioForPlayback = useCallback((arrayBuffer: ArrayBuffer) => {
-    playbackQueueRef.current.push(arrayBuffer);
-    if (!isPlayingRef.current) {
-      playNextChunk();
-    }
-  }, [playNextChunk]);
+  const queueAudioForPlayback = useCallback(
+    (arrayBuffer: ArrayBuffer) => {
+      playbackQueueRef.current.push(arrayBuffer);
+      if (!isPlayingRef.current && playbackQueueRef.current.length >= MIN_BUFFER_CHUNKS) {
+        playNextChunk();
+      }
+    },
+    [playNextChunk],
+  );
 
   // Stop recording and tell backend we finished utterance
   const stopUtterance = useCallback(() => {
@@ -98,7 +106,7 @@ export function useTalkVoiceEngine({
           sampleRate: 16000,
           channels: 1,
         },
-      })
+      }),
     );
   }, []);
 
@@ -172,7 +180,7 @@ export function useTalkVoiceEngine({
                   sampleRate: 16000,
                   channels: 1,
                 },
-              })
+              }),
             );
             break;
           }
@@ -268,7 +276,8 @@ export function useTalkVoiceEngine({
         setMicPermissionGranted(true);
 
         const AudioContextClass =
-          window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         const audioCtx = new AudioContextClass({ sampleRate: 16000 });
         audioContextRef.current = audioCtx;
 
@@ -360,7 +369,15 @@ export function useTalkVoiceEngine({
         audioContextRef.current = null;
       }
     };
-  }, [active, url, silenceThresholdMs, playNextChunk, queueAudioForPlayback, startUtterance, stopUtterance]);
+  }, [
+    active,
+    url,
+    silenceThresholdMs,
+    playNextChunk,
+    queueAudioForPlayback,
+    startUtterance,
+    stopUtterance,
+  ]);
 
   const requestMicAccess = useCallback(async () => {
     try {
@@ -378,7 +395,8 @@ export function useTalkVoiceEngine({
       setErrorMessage(null);
 
       const AudioContextClass =
-        window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const audioCtx = new AudioContextClass({ sampleRate: 16000 });
       audioContextRef.current = audioCtx;
 
@@ -421,7 +439,9 @@ export function useTalkVoiceEngine({
     } catch (err) {
       console.error("Microphone access failed", err);
       setStatus("error");
-      setErrorMessage("Microphone access blocked. Click the lock icon in your browser URL bar to allow microphone.");
+      setErrorMessage(
+        "Microphone access blocked. Click the lock icon in your browser URL bar to allow microphone.",
+      );
     }
   }, []);
 
